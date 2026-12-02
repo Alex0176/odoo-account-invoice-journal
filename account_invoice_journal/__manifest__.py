@@ -3,7 +3,7 @@
 {
     "name": "Invoice Journal",
     "summary": "Printable journal of the customer invoices or vendor bills of a month or a year, with totals",
-    "version": "19.0.1.4.1",
+    "version": "19.0.1.5.0",
     "category": "Accounting/Accounting",
     "author": "Biricon IT Services GmbH",
     "website": "https://github.com/Alex0176/odoo-account-invoice-journal",
@@ -15,5 +15,8 @@
         "report/report_invoice.xml",
         "wizard/account_invoice_journal_wizard_views.xml",
     ],
+    "assets": {
+        "web.assets_backend": ["account_invoice_journal/static/src/js/direct_print.js"],
+    },
     "installable": True,
 }

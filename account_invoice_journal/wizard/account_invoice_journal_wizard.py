@@ -38,6 +38,12 @@ class AccountInvoiceJournalWizard(models.TransientModel):
         default=lambda self: self.env.companies,
     )
 
+    with_documents = fields.Boolean(
+        string="Include the documents",
+        help="Print: one large PDF with the journal followed by all listed documents. Send: the journal and "
+        "each document are attached to the e-mail.",
+    )
+
     @api.model
     def _year_selection(self):
         this_year = date.today().year
@@ -119,6 +125,93 @@ class AccountInvoiceJournalWizard(models.TransientModel):
             "total": invoices + refunds,
         }
 
-    def action_print(self):
+    def _report(self):
+        return self.env.ref("account_invoice_journal.action_report_invoice_journal")
+
+    def _documents(self):
+        """The posted documents listed in the journal, in the order of the journal."""
         self.ensure_one()
-        return self.env.ref("account_invoice_journal.action_report_invoice_journal").report_action(self)
+        return self.env["account.move"].union(*[line["move"] for line in self._journal_data()["lines"]])
+
+    def _document_pdf(self, move):
+        """PDF of one document: for vendor bills the scanned original when there is one, else the printout."""
+        attachment = move.message_main_attachment_id
+        if self.direction == "in" and attachment and attachment.mimetype == "application/pdf" and attachment.raw:
+            return attachment.raw
+        pdf, _fmt = self.env["ir.actions.report"]._render_qweb_pdf("account.account_invoices", move.ids)
+        return pdf
+
+    def _documents_pdf_parts(self, chunk=20):
+        """PDFs of all documents for the large PDF; printouts are rendered in portions to keep requests short."""
+        self.ensure_one()
+        parts, batch = [], self.env["account.move"]
+        report = self.env["ir.actions.report"]
+
+        def flush():
+            if batch:
+                parts.append(report._render_qweb_pdf("account.account_invoices", batch.ids)[0])
+
+        for move in self._documents():
+            attachment = move.message_main_attachment_id
+            if self.direction == "in" and attachment and attachment.mimetype == "application/pdf" and attachment.raw:
+                flush()
+                batch = self.env["account.move"]
+                parts.append(attachment.raw)
+                continue
+            batch |= move
+            if len(batch) >= chunk:
+                flush()
+                batch = self.env["account.move"]
+        flush()
+        return parts
+
+    def action_print(self):
+        """Download: the journal, with the option followed by all documents in one PDF."""
+        self.ensure_one()
+        return self._report().report_action(self)
+
+    def action_print_direct(self):
+        """Direct print: the Biricon print & scan bridge when it is installed, else the normal PDF."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.client",
+            "tag": "account_invoice_journal.direct_print",
+            "params": {"resModel": self._name, "resId": self.id, "reportId": self._report().id},
+        }
+
+    def action_send(self):
+        """E-Mail dialog with the journal and (option) every document attached. Nothing is sent from here."""
+        self.ensure_one()
+        attachments = self.env["ir.attachment"]
+        journal, _fmt = self._report().with_context(account_invoice_journal_plain=True)._render_qweb_pdf(
+            self._report().report_name, self.ids)
+        label = self._period_label().replace("/", "-")
+        attachments |= self.env["ir.attachment"].create({
+            "name": "Invoice-journal-%s.pdf" % label, "raw": journal, "mimetype": "application/pdf",
+            "res_model": "mail.compose.message", "res_id": 0,
+        })
+        if self.with_documents:
+            for move in self._documents():
+                attachments |= self.env["ir.attachment"].create({
+                    "name": "%s.pdf" % (move.name or "document").replace("/", "_"),
+                    "raw": self._document_pdf(move), "mimetype": "application/pdf",
+                    "res_model": "mail.compose.message", "res_id": 0,
+                })
+        company = self.company_ids[:1] or self.env.company
+        subject = self.env._("Invoice journal %s", self._period_label())
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": "mail.compose.message",
+            "view_mode": "form",
+            "target": "new",
+            "context": {
+                "default_composition_mode": "comment",
+                "default_model": "res.partner",
+                "default_res_ids": [company.partner_id.id],
+                "default_subject": subject,
+                "default_body": "",
+                "default_partner_ids": [],
+                "default_attachment_ids": [(6, 0, attachments.ids)],
+                "mail_post_autofollow": False,
+            },
+        }

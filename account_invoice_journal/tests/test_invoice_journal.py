@@ -1,8 +1,13 @@
 # Copyright 2026 Biricon IT Services GmbH
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from unittest.mock import patch
+
 from odoo import Command
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import tagged
+
+
+IR_REPORT = "odoo.addons.base.models.ir_actions_report.IrActionsReport"
 
 
 @tagged("post_install", "-at_install")
@@ -102,6 +107,68 @@ class TestInvoiceJournal(AccountTestInvoicingCommon):
         inv_html, _fmt = report._render_qweb_html("account.report_invoice", inv.ids)
         self.assertIn(b'name="reversed_invoice"', refund_html)
         self.assertNotIn(b'name="reversed_invoice"', inv_html)
+
+    def test_large_pdf_with_documents(self):
+        inv1 = self._move("out_invoice", "2025-08-04", 100)
+        inv2 = self._move("out_invoice", "2025-08-05", 200)
+        wizard = self._wizard("out", "2025", "8")
+        merged = []
+
+        def fake_merge(parts):
+            merged.append(parts)
+            return b"merged"
+
+        ref = "account_invoice_journal.report_invoice_journal"
+        with patch(f"{IR_REPORT}._render_qweb_pdf", lambda s, r, res_ids=None, data=None: (b"journal", "pdf")), patch(
+            "odoo.addons.account_invoice_journal.report.ir_actions_report.merge_pdf", fake_merge
+        ), patch.object(type(wizard), "_documents_pdf_parts", lambda self_: [b"doc1", b"doc2"]):
+            plain, _fmt = self.env["ir.actions.report"]._render_qweb_pdf(ref, wizard.ids)
+            self.assertEqual(plain, b"journal")  # without the option the journal alone comes back
+            self.assertFalse(merged)
+            wizard.with_documents = True
+            big, _fmt = self.env["ir.actions.report"]._render_qweb_pdf(ref, wizard.ids)
+        self.assertEqual(big, b"merged")
+        self.assertEqual(merged[0], [b"journal", b"doc1", b"doc2"])
+        self.assertEqual(wizard._documents(), inv1 | inv2)
+
+    def test_documents_are_rendered_in_portions(self):
+        for day in range(1, 6):
+            self._move("out_invoice", "2025-08-%02d" % day, 10)
+        wizard = self._wizard("out", "2025", "8")
+        calls = []
+
+        def fake_render(report_self, report_ref, res_ids=None, data=None):
+            calls.append((report_ref, len(res_ids)))
+            return b"%PDF", "pdf"
+
+        with patch(f"{IR_REPORT}._render_qweb_pdf", fake_render):
+            parts = wizard._documents_pdf_parts(chunk=2)
+        self.assertEqual(len(parts), 3)
+        self.assertEqual([n for _ref, n in calls], [2, 2, 1])
+        self.assertEqual({ref for ref, _n in calls}, {"account.account_invoices"})
+
+    def test_send_attaches_journal_and_documents(self):
+        inv1 = self._move("out_invoice", "2025-08-04", 100)
+        inv2 = self._move("out_invoice", "2025-08-05", 200)
+        wizard = self._wizard("out", "2025", "8")
+
+        def fake_render(report_self, report_ref, res_ids=None, data=None):
+            return b"%PDF-fake", "pdf"
+
+        with patch(f"{IR_REPORT}._render_qweb_pdf", fake_render):
+            action = wizard.action_send()
+            self.assertEqual(action["res_model"], "mail.compose.message")
+            attachments = self.env["ir.attachment"].browse(action["context"]["default_attachment_ids"][0][2])
+            self.assertEqual(len(attachments), 1)  # the journal only
+            self.assertEqual(action["context"]["default_partner_ids"], [])  # nobody addressed, nothing sent
+            wizard.with_documents = True
+            attachments = self.env["ir.attachment"].browse(
+                wizard.action_send()["context"]["default_attachment_ids"][0][2])
+        self.assertEqual(len(attachments), 3)
+        names = attachments.mapped("name")
+        self.assertIn(inv1.name.replace("/", "_") + ".pdf", names)
+        self.assertIn(inv2.name.replace("/", "_") + ".pdf", names)
+        self.assertEqual(wizard.action_print_direct()["tag"], "account_invoice_journal.direct_print")
 
     def test_pdf_report_renders(self):
         self._move("out_invoice", "2025-08-04", 100)

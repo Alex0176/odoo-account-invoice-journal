@@ -23,6 +23,17 @@ The journal has its own slim A4 layout (small font, narrow margins, page numbers
 reverse, in the journal and on the printed credit note. Lines without any tax booking (0 % or tax free) are shown in a
 row of their own in the tax block, so the net column always adds up.
 
+Three buttons and one option:
+
+- **Include the documents** (option): *Print* makes one large PDF, the journal followed by all listed documents (printouts
+  of the invoices with the report you normally use; for vendor bills the scanned original when there is one).
+  *Send* attaches the journal and each document as a PDF to an e-mail.
+- **Print**: downloads the PDF.
+- **Send**: opens the e-mail dialog with the attachments. Nobody is addressed and nothing is sent until you choose
+  the recipient and press send.
+- **Direct print**: sends the PDF straight to the paired printer when the Biricon print & scan bridge
+  (`hardware_bridge` service) is installed; otherwise the normal PDF opens.
+
 - Only posted documents are listed; the status is not printed.
 - Credit notes count negative. Cancelled documents that already had a number are summed up separately and are not part
   of the grand total.

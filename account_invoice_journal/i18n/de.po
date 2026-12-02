@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 10:16+0000\n"
-"PO-Revision-Date: 2026-12-02 10:16+0000\n"
+"POT-Creation-Date: 2026-12-02 10:33+0000\n"
+"PO-Revision-Date: 2026-12-02 10:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -101,7 +101,13 @@ msgid "December"
 msgstr "Dezember"
 
 #. module: account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.view_account_invoice_journal_wizard
+msgid "Direct print"
+msgstr "Direktdruck"
+
+#. module: account_invoice_journal
 #: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_wizard__display_name
+#: model:ir.model.fields,field_description:account_invoice_journal.field_ir_actions_report__display_name
 #: model:ir.model.fields,field_description:account_invoice_journal.field_report_account_invoice_journal_report_invoice_journal__display_name
 msgid "Display Name"
 msgstr "Anzeigename"
@@ -128,9 +134,15 @@ msgstr "Bruttosumme"
 
 #. module: account_invoice_journal
 #: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_wizard__id
+#: model:ir.model.fields,field_description:account_invoice_journal.field_ir_actions_report__id
 #: model:ir.model.fields,field_description:account_invoice_journal.field_report_account_invoice_journal_report_invoice_journal__id
 msgid "ID"
 msgstr "ID"
+
+#. module: account_invoice_journal
+#: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_wizard__with_documents
+msgid "Include the documents"
+msgstr "Belege einbeziehen"
 
 #. module: account_invoice_journal
 #: model:ir.actions.act_window,name:account_invoice_journal.action_account_invoice_journal_wizard
@@ -145,6 +157,12 @@ msgstr "Rechnungsjournal"
 #: model:ir.model,name:account_invoice_journal.model_report_account_invoice_journal_report_invoice_journal
 msgid "Invoice Journal Report"
 msgstr "Rechnungsjournal"
+
+#. module: account_invoice_journal
+#. odoo-python
+#: code:addons/account_invoice_journal/wizard/account_invoice_journal_wizard.py:0
+msgid "Invoice journal %s"
+msgstr "Rechnungsjournal %s"
 
 #. module: account_invoice_journal
 #: model_terms:ir.ui.view,arch_db:account_invoice_journal.report_invoice_journal
@@ -220,6 +238,23 @@ msgstr "Oktober"
 #: model_terms:ir.ui.view,arch_db:account_invoice_journal.view_account_invoice_journal_wizard
 msgid "Print"
 msgstr "Drucken"
+
+#. module: account_invoice_journal
+#: model:ir.model.fields,help:account_invoice_journal.field_account_invoice_journal_wizard__with_documents
+msgid ""
+"Print: one large PDF with the journal followed by all listed documents. "
+"Send: the journal and each document are attached to the e-mail."
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model,name:account_invoice_journal.model_ir_actions_report
+msgid "Report Action"
+msgstr "Berichtsaktion"
+
+#. module: account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.view_account_invoice_journal_wizard
+msgid "Send"
+msgstr "Senden"
 
 #. module: account_invoice_journal
 #: model:ir.model.fields.selection,name:account_invoice_journal.selection__account_invoice_journal_wizard__month__9
