@@ -1,6 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright 2026 Biricon IT Services GmbH. License LGPL-3.0 or later. -->
 <odoo>
+    <record id="paperformat_invoice_journal" model="report.paperformat">
+        <field name="name">Invoice Journal A4</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">16</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_spacing">0</field>
+        <field name="header_line" eval="False"/>
+        <field name="dpi">90</field>
+    </record>
+
     <record id="action_report_invoice_journal" model="ir.actions.report">
         <field name="name">Invoice Journal</field>
         <field name="model">account.invoice.journal.wizard</field>
@@ -8,6 +21,7 @@
         <field name="report_name">account_invoice_journal.report_invoice_journal</field>
         <field name="report_file">account_invoice_journal.report_invoice_journal</field>
         <field name="print_report_name">'Invoice journal %s' % object._period_label()</field>
+        <field name="paperformat_id" ref="paperformat_invoice_journal"/>
         <field name="binding_model_id" eval="False"/>
     </record>
 
@@ -15,15 +29,16 @@
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">
                 <t t-set="j" t-value="journal[o.id]"/>
-                <t t-call="web.external_layout">
-                    <div class="page">
-                        <h2>
+                <div class="footer"><div style="font-size: 7pt; text-align: right;"><span class="page"/> / <span class="topage"/></div></div>
+                <div class="article">
+                    <div class="page" style="font-size: 8pt; line-height: 1.25;">
+                        <h2 style="font-size: 13pt;">
                             <t t-if="o.direction == 'out'">Invoice journal (outgoing)</t>
                             <t t-else="">Invoice journal (incoming)</t>
                             <span t-out="o._period_label()"/>
                         </h2>
                         <p class="text-muted" t-out="', '.join(o.company_ids.mapped('name'))"/>
-                        <table class="o_has_total_table table o_main_table table-borderless mb-0" style="width: 100%;">
+                        <table class="table table-sm o_main_table" style="width: 100%; border-collapse: collapse; font-size: 8pt;">
                             <thead>
                                 <tr style="border-bottom: 1px solid #000; text-align: left;">
                                     <th>Date</th>
@@ -42,8 +57,11 @@
                             </thead>
                             <tbody>
                                 <tr t-foreach="j['lines']" t-as="line" style="page-break-inside: avoid;">
-                                    <td><span t-out="line['date']" t-options="{'widget': 'date'}"/></td>
-                                    <td><span t-out="line['number']"/></td>
+                                    <td style="white-space: nowrap;"><span t-out="line['date']" t-options="{'widget': 'date'}"/></td>
+                                    <td style="white-space: nowrap;">
+                                        <span t-out="line['number']"/>
+                                        <div class="text-muted" style="font-size: 7pt;" t-if="line['origin_number']"><span>Credit note for</span> <span t-out="line['origin_number']"/></div>
+                                    </td>
                                     <td t-if="o.direction == 'in'"><span t-out="line['reference']"/></td>
                                     <td><span t-out="line['partner_ref']"/></td>
                                     <td><span t-out="line['partner']"/></td>
@@ -57,7 +75,7 @@
                         <div style="page-break-inside: avoid; margin-top: 16px;">
                             <div style="width: 60%; margin-left: 40%;">
                                 <t t-set="currency" t-value="o.company_ids[:1].currency_id"/>
-                                <table class="table table-borderless mb-0" style="width: 100%;">
+                                <table class="table table-sm" style="width: 100%; border-collapse: collapse; font-size: 8pt;">
                                     <tr>
                                         <td>Total of invoices</td>
                                         <td class="text-end" style="text-align: right;"><span t-out="j['total_invoices']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
@@ -75,8 +93,8 @@
                                         <td class="text-end" style="text-align: right;"><span t-out="j['total']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
                                     </tr>
                                 </table>
-                                <t t-if="j['taxes']">
-                                    <table class="table table-borderless mb-0" style="width: 100%; margin-top: 12px;">
+                                <t t-if="j['taxes'] or j['untaxed_rest']">
+                                    <table class="table table-sm" style="width: 100%; border-collapse: collapse; font-size: 8pt; margin-top: 12px;">
                                         <thead>
                                             <tr style="border-bottom: 1px solid #000;">
                                                 <th>Tax</th>
@@ -89,6 +107,11 @@
                                                 <td><span t-out="tax['name']"/></td>
                                                 <td class="text-end" style="text-align: right;"><span t-out="tax['base']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
                                                 <td class="text-end" style="text-align: right;"><span t-out="tax['tax']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                            </tr>
+                                            <tr t-if="j['untaxed_rest']">
+                                                <td>Without tax booking / 0 %</td>
+                                                <td class="text-end" style="text-align: right;"><span t-out="j['untaxed_rest']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                                <td class="text-end" style="text-align: right;"><span t-out="0.0" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
                                             </tr>
                                             <tr style="font-weight: bold; border-top: 1px solid #000;">
                                                 <td>Total net / tax</td>
@@ -104,7 +127,7 @@
                             </div>
                         </div>
                     </div>
-                </t>
+                </div>
             </t>
         </t>
     </template>

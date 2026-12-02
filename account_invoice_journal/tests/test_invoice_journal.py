@@ -74,6 +74,35 @@ class TestInvoiceJournal(AccountTestInvoicingCommon):
         self._move("in_invoice", "2025-08-06", 200)
         self.assertAlmostEqual(bills._journal_data()["total_tax"], 200 * self.tax_purchase_a.amount / 100)
 
+    def test_untaxed_lines_get_their_own_row(self):
+        self._move("out_invoice", "2025-08-04", 100)
+        free = self.env["account.move"].create({
+            "move_type": "out_invoice", "partner_id": self.partner_a.id, "invoice_date": "2025-08-06",
+            "date": "2025-08-06",
+            "invoice_line_ids": [Command.create({"name": "y", "quantity": 1, "price_unit": 70, "tax_ids": [Command.clear()]})],
+        })
+        free.action_post()
+        data = self._wizard("out", "2025", "8")._journal_data()
+        self.assertAlmostEqual(data["untaxed_rest"], 70.0)
+        self.assertAlmostEqual(sum(t["base"] for t in data["taxes"]) + data["untaxed_rest"], data["total_untaxed"])
+
+    def test_credit_note_names_reversed_invoice(self):
+        inv = self._move("out_invoice", "2025-08-04", 100)
+        refund = self._move("out_refund", "2025-08-05", 100, post=False)
+        refund.reversed_entry_id = inv
+        refund.action_post()
+        wizard = self._wizard("out", "2025", "8")
+        origins = {line["move"]: line["origin_number"] for line in wizard._journal_data()["lines"]}
+        self.assertEqual(origins, {inv: False, refund: inv.name})
+        html, _fmt = self.env["ir.actions.report"]._render_qweb_html(
+            "account_invoice_journal.report_invoice_journal", wizard.ids)
+        self.assertIn(b"Credit note for", html)
+        report = self.env["ir.actions.report"]
+        refund_html, _fmt = report._render_qweb_html("account.report_invoice", refund.ids)
+        inv_html, _fmt = report._render_qweb_html("account.report_invoice", inv.ids)
+        self.assertIn(b'name="reversed_invoice"', refund_html)
+        self.assertNotIn(b'name="reversed_invoice"', inv_html)
+
     def test_pdf_report_renders(self):
         self._move("out_invoice", "2025-08-04", 100)
         wizard = self._wizard("out", "2025", "8")

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Biricon IT Services GmbH. License LGPL-3.0 or later. -->
+<odoo>
+    <template id="report_invoice_document_origin" inherit_id="account.report_invoice_document" priority="95">
+        <xpath expr="//table[@name='invoice_line_table']" position="before">
+            <p name="reversed_invoice" t-if="o.move_type == 'out_refund' and o.reversed_entry_id">
+                <strong>Credit note for invoice</strong>
+                <span t-field="o.reversed_entry_id.name"/>
+                <t t-if="o.reversed_entry_id.invoice_date">
+                    <span>dated</span>
+                    <span t-field="o.reversed_entry_id.invoice_date"/>
+                </t>
+            </p>
+        </xpath>
+    </template>
+</odoo>

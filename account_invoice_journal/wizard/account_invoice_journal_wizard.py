@@ -38,16 +38,6 @@ class AccountInvoiceJournalWizard(models.TransientModel):
         default=lambda self: self.env.companies,
     )
 
-    company_id = fields.Many2one(
-        "res.company", string="Company", compute="_compute_company_id",
-        help="Company whose document layout (header, footer, font) the journal is printed with.",
-    )
-
-    @api.depends("company_ids")
-    def _compute_company_id(self):
-        for wizard in self:
-            wizard.company_id = wizard.company_ids[:1] or self.env.company
-
     @api.model
     def _year_selection(self):
         this_year = date.today().year
@@ -108,7 +98,9 @@ class AccountInvoiceJournalWizard(models.TransientModel):
                 "partner": move.commercial_partner_id.display_name or "",
                 "amount": sign * abs(move.amount_total_signed),
                 "refund": sign < 0,
+                "origin_number": move.reversed_entry_id.name if sign < 0 else False,
             })
+        rest = untaxed - sum(values["base"] for values in taxes.values())
         invoices = sum(line["amount"] for line in lines if not line["refund"])
         refunds = sum(line["amount"] for line in lines if line["refund"])
         return {
@@ -120,6 +112,7 @@ class AccountInvoiceJournalWizard(models.TransientModel):
                 for tax, values in sorted(taxes.items(), key=lambda item: (item[0].amount, item[0].name))
             ],
             "total_untaxed": untaxed,
+            "untaxed_rest": rest if abs(rest) >= 0.005 else 0.0,
             "total_tax": sum(values["tax"] for values in taxes.values()),
             "total_cancelled": sum(abs(m.amount_total_signed) for m in cancelled),
             "count_cancelled": len(cancelled),

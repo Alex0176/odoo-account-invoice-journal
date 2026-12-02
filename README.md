@@ -19,8 +19,9 @@ number), customer or supplier number, customer or supplier name and the gross to
 list: total of invoices, total of cancellations, total of credit notes and the grand total (gross), followed by the
 taxes listed separately (per tax: net amount and tax amount) and the totals net / tax.
 
-The journal is printed with the **document layout of the company** (*Settings > Configure Document Layout*: header,
-footer, logo, font) and uses the same table style as quotations and invoices, so the font size matches them.
+The journal has its own slim A4 layout (small font, narrow margins, page numbers). Credit notes name the invoice they
+reverse, in the journal and on the printed credit note. Lines without any tax booking (0 % or tax free) are shown in a
+row of their own in the tax block, so the net column always adds up.
 
 - Only posted documents are listed; the status is not printed.
 - Credit notes count negative. Cancelled documents that already had a number are summed up separately and are not part
