@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Biricon IT Services GmbH. License LGPL-3.0 or later. -->
+<odoo>
+    <record id="action_report_invoice_journal" model="ir.actions.report">
+        <field name="name">Invoice Journal</field>
+        <field name="model">account.invoice.journal.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">account_invoice_journal.report_invoice_journal</field>
+        <field name="report_file">account_invoice_journal.report_invoice_journal</field>
+        <field name="print_report_name">'Invoice journal %s' % object._period_label()</field>
+        <field name="binding_model_id" eval="False"/>
+    </record>
+
+    <template id="report_invoice_journal">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="j" t-value="journal[o.id]"/>
+                <t t-call="web.internal_layout">
+                    <div class="page">
+                        <h2>
+                            <t t-if="o.direction == 'out'">Invoice journal (outgoing)</t>
+                            <t t-else="">Invoice journal (incoming)</t>
+                            <span t-out="o._period_label()"/>
+                        </h2>
+                        <p class="text-muted" t-out="', '.join(o.company_ids.mapped('name'))"/>
+                        <table class="table table-sm o_main_table" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="border-bottom: 1px solid #000; text-align: left;">
+                                    <th>Date</th>
+                                    <th>Document number</th>
+                                    <th t-if="o.direction == 'in'">Supplier invoice no.</th>
+                                    <th>
+                                        <t t-if="o.direction == 'out'">Customer no.</t>
+                                        <t t-else="">Supplier no.</t>
+                                    </th>
+                                    <th>
+                                        <t t-if="o.direction == 'out'">Customer</t>
+                                        <t t-else="">Supplier</t>
+                                    </th>
+                                    <th class="text-end" style="text-align: right;">Gross total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="j['lines']" t-as="line" style="page-break-inside: avoid;">
+                                    <td><span t-out="line['date']" t-options="{'widget': 'date'}"/></td>
+                                    <td><span t-out="line['number']"/></td>
+                                    <td t-if="o.direction == 'in'"><span t-out="line['reference']"/></td>
+                                    <td><span t-out="line['partner_ref']"/></td>
+                                    <td><span t-out="line['partner']"/></td>
+                                    <td class="text-end" style="text-align: right; white-space: nowrap;">
+                                        <span t-out="line['amount']"
+                                              t-options="{'widget': 'monetary', 'display_currency': line['move'].company_currency_id}"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div style="page-break-inside: avoid; margin-top: 16px;">
+                            <div style="width: 50%; margin-left: 50%;">
+                                <t t-set="currency" t-value="o.company_ids[:1].currency_id"/>
+                                <table class="table table-sm" style="width: 100%; border-collapse: collapse;">
+                                    <tr>
+                                        <td>Total of invoices</td>
+                                        <td class="text-end" style="text-align: right;"><span t-out="j['total_invoices']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Total of cancellations</td>
+                                        <td class="text-end" style="text-align: right;"><span t-out="j['total_cancelled']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Total of credit notes</td>
+                                        <td class="text-end" style="text-align: right;"><span t-out="j['total_refunds']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                    </tr>
+                                    <tr class="fw-bold" style="font-weight: bold; border-top: 2px solid #000;">
+                                        <td>Grand total</td>
+                                        <td class="text-end" style="text-align: right;"><span t-out="j['total']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                    </tr>
+                                </table>
+                                <p class="small text-muted" t-if="j['count_cancelled']">
+                                    Cancelled documents are not part of the grand total.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

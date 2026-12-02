@@ -1,0 +1,247 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* account_invoice_journal
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 09:05+0000\n"
+"PO-Revision-Date: 2026-12-02 09:05+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: account_invoice_journal
+#: model:ir.actions.report,print_report_name:account_invoice_journal.action_report_invoice_journal
+msgid "'Invoice journal %s' % object._period_label()"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields.selection,name:account_invoice_journal.selection__account_invoice_journal_wizard__month__4
+msgid "April"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields.selection,name:account_invoice_journal.selection__account_invoice_journal_wizard__month__8
+msgid "August"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.view_account_invoice_journal_wizard
+msgid "Cancel"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.report_invoice_journal
+msgid "Cancelled documents are not part of the grand total."
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_wizard__company_ids
+msgid "Companies"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_wizard__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_wizard__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.report_invoice_journal
+msgid "Customer"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields.selection,name:account_invoice_journal.selection__account_invoice_journal_wizard__direction__out
+msgid "Customer invoices (outgoing)"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.report_invoice_journal
+msgid "Customer no."
+msgstr ""
+
+#. module: account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.report_invoice_journal
+msgid "Date"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields.selection,name:account_invoice_journal.selection__account_invoice_journal_wizard__month__12
+msgid "December"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_wizard__display_name
+#: model:ir.model.fields,field_description:account_invoice_journal.field_report_account_invoice_journal_report_invoice_journal__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.report_invoice_journal
+msgid "Document number"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields.selection,name:account_invoice_journal.selection__account_invoice_journal_wizard__month__2
+msgid "February"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.report_invoice_journal
+msgid "Grand total"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.report_invoice_journal
+msgid "Gross total"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_wizard__id
+#: model:ir.model.fields,field_description:account_invoice_journal.field_report_account_invoice_journal_report_invoice_journal__id
+msgid "ID"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.actions.act_window,name:account_invoice_journal.action_account_invoice_journal_wizard
+#: model:ir.actions.report,name:account_invoice_journal.action_report_invoice_journal
+#: model:ir.model,name:account_invoice_journal.model_account_invoice_journal_wizard
+#: model:ir.ui.menu,name:account_invoice_journal.menu_account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.view_account_invoice_journal_wizard
+msgid "Invoice Journal"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model,name:account_invoice_journal.model_report_account_invoice_journal_report_invoice_journal
+msgid "Invoice Journal Report"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.report_invoice_journal
+msgid "Invoice journal (incoming)"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.report_invoice_journal
+msgid "Invoice journal (outgoing)"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields.selection,name:account_invoice_journal.selection__account_invoice_journal_wizard__month__1
+msgid "January"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_wizard__direction
+msgid "Journal of"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields.selection,name:account_invoice_journal.selection__account_invoice_journal_wizard__month__7
+msgid "July"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields.selection,name:account_invoice_journal.selection__account_invoice_journal_wizard__month__6
+msgid "June"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_wizard__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_wizard__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields.selection,name:account_invoice_journal.selection__account_invoice_journal_wizard__month__3
+msgid "March"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields.selection,name:account_invoice_journal.selection__account_invoice_journal_wizard__month__5
+msgid "May"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_wizard__month
+msgid "Month"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields.selection,name:account_invoice_journal.selection__account_invoice_journal_wizard__month__11
+msgid "November"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields.selection,name:account_invoice_journal.selection__account_invoice_journal_wizard__month__10
+msgid "October"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.view_account_invoice_journal_wizard
+msgid "Print"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields.selection,name:account_invoice_journal.selection__account_invoice_journal_wizard__month__9
+msgid "September"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.report_invoice_journal
+msgid "Supplier"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.report_invoice_journal
+msgid "Supplier invoice no."
+msgstr ""
+
+#. module: account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.report_invoice_journal
+msgid "Supplier no."
+msgstr ""
+
+#. module: account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.report_invoice_journal
+msgid "Total of cancellations"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.report_invoice_journal
+msgid "Total of credit notes"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.report_invoice_journal
+msgid "Total of invoices"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields.selection,name:account_invoice_journal.selection__account_invoice_journal_wizard__direction__in
+msgid "Vendor bills (incoming)"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields.selection,name:account_invoice_journal.selection__account_invoice_journal_wizard__month__0
+msgid "Whole year"
+msgstr ""
+
+#. module: account_invoice_journal
+#: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_wizard__year
+msgid "Year"
+msgstr ""
