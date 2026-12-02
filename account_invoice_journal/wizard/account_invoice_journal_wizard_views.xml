@@ -23,6 +23,25 @@
         </field>
     </record>
 
+    <record id="view_account_invoice_journal_mail" model="ir.ui.view">
+        <field name="name">account.invoice.journal.mail.form</field>
+        <field name="model">account.invoice.journal.mail</field>
+        <field name="arch" type="xml">
+            <form string="Invoice Journal by E-Mail">
+                <group>
+                    <field name="partner_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    <field name="subject"/>
+                    <field name="attachment_ids" widget="many2many_binary"/>
+                </group>
+                <field name="body" placeholder="Message"/>
+                <footer>
+                    <button string="Send" name="action_send" type="object" class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
     <record id="action_account_invoice_journal_wizard" model="ir.actions.act_window">
         <field name="name">Invoice Journal</field>
         <field name="res_model">account.invoice.journal.wizard</field>

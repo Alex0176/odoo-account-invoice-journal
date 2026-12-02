@@ -4,11 +4,14 @@ import calendar
 from datetime import date
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 MONTHS = [
     ("1", "January"), ("2", "February"), ("3", "March"), ("4", "April"), ("5", "May"), ("6", "June"),
     ("7", "July"), ("8", "August"), ("9", "September"), ("10", "October"), ("11", "November"), ("12", "December"),
 ]
+
+DEFAULT_MAX_DOCUMENTS = 200
 
 DIRECTION_TYPES = {
     "out": ("out_invoice", "out_refund"),
@@ -168,11 +171,15 @@ class AccountInvoiceJournalWizard(models.TransientModel):
     def action_print(self):
         """Download: the journal, with the option followed by all documents in one PDF."""
         self.ensure_one()
+        if self.with_documents:
+            self._check_document_limit()
         return self._report().report_action(self)
 
     def action_print_direct(self):
         """Direct print: the Biricon print & scan bridge when it is installed, else the normal PDF."""
         self.ensure_one()
+        if self.with_documents:
+            self._check_document_limit()
         return {
             "type": "ir.actions.client",
             "tag": "account_invoice_journal.direct_print",
@@ -180,38 +187,39 @@ class AccountInvoiceJournalWizard(models.TransientModel):
         }
 
     def action_send(self):
-        """E-Mail dialog with the journal and (option) every document attached. Nothing is sent from here."""
+        """Step two: a mail dialog of its own with the PDFs attached. Recipients are mandatory and nothing
+        is sent from here: no followers, no chatter, no address is filled in."""
         self.ensure_one()
-        attachments = self.env["ir.attachment"]
+        Mail = self.env["account.invoice.journal.mail"]
+        mail = Mail.create({
+            "subject": self.env._("Invoice journal %s", self._period_label()),
+            "journal_wizard_id": self.id,
+        })
         journal, _fmt = self._report().with_context(account_invoice_journal_plain=True)._render_qweb_pdf(
             self._report().report_name, self.ids)
         label = self._period_label().replace("/", "-")
-        attachments |= self.env["ir.attachment"].create({
-            "name": "Invoice-journal-%s.pdf" % label, "raw": journal, "mimetype": "application/pdf",
-            "res_model": "mail.compose.message", "res_id": 0,
-        })
+        values = [("Invoice-journal-%s.pdf" % label, journal)]
         if self.with_documents:
-            for move in self._documents():
-                attachments |= self.env["ir.attachment"].create({
-                    "name": "%s.pdf" % (move.name or "document").replace("/", "_"),
-                    "raw": self._document_pdf(move), "mimetype": "application/pdf",
-                    "res_model": "mail.compose.message", "res_id": 0,
-                })
-        company = self.company_ids[:1] or self.env.company
-        subject = self.env._("Invoice journal %s", self._period_label())
+            self._check_document_limit()
+            values += [("%s.pdf" % (move.name or "document").replace("/", "_"), self._document_pdf(move))
+                       for move in self._documents()]
+        mail.attachment_ids = self.env["ir.attachment"].create([{
+            "name": name, "raw": raw, "mimetype": "application/pdf",
+            "res_model": Mail._name, "res_id": mail.id,
+        } for name, raw in values])
         return {
             "type": "ir.actions.act_window",
-            "res_model": "mail.compose.message",
+            "res_model": Mail._name,
+            "res_id": mail.id,
             "view_mode": "form",
             "target": "new",
-            "context": {
-                "default_composition_mode": "comment",
-                "default_model": "res.partner",
-                "default_res_ids": [company.partner_id.id],
-                "default_subject": subject,
-                "default_body": "",
-                "default_partner_ids": [],
-                "default_attachment_ids": [(6, 0, attachments.ids)],
-                "mail_post_autofollow": False,
-            },
         }
+
+    def _check_document_limit(self):
+        limit = int(self.env["ir.config_parameter"].sudo().get_param(
+            "account_invoice_journal.max_documents", DEFAULT_MAX_DOCUMENTS))
+        count = len(self._documents())
+        if limit and count > limit:
+            raise UserError(self.env._(
+                "%(count)s documents are too many for one run (limit %(limit)s). Choose a single month, or raise "
+                "the system parameter account_invoice_journal.max_documents.", count=count, limit=limit))

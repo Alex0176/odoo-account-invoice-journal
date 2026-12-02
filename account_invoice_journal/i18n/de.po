@@ -6,14 +6,26 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 10:33+0000\n"
-"PO-Revision-Date: 2026-12-02 10:33+0000\n"
+"POT-Creation-Date: 2026-12-02 10:46+0000\n"
+"PO-Revision-Date: 2026-12-02 10:46+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: account_invoice_journal
+#. odoo-python
+#: code:addons/account_invoice_journal/wizard/account_invoice_journal_wizard.py:0
+msgid ""
+"%(count)s documents are too many for one run (limit %(limit)s). Choose a "
+"single month, or raise the system parameter "
+"account_invoice_journal.max_documents."
+msgstr ""
+"%(count)s Belege sind zu viel für einen Lauf (Grenze %(limit)s). Wählen Sie "
+"einen einzelnen Monat oder erhöhen Sie den Systemparameter "
+"account_invoice_journal.max_documents."
 
 #. module: account_invoice_journal
 #: model:ir.actions.report,print_report_name:account_invoice_journal.action_report_invoice_journal
@@ -46,11 +58,22 @@ msgid "April"
 msgstr "April"
 
 #. module: account_invoice_journal
+#: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_mail__attachment_ids
+msgid "Attachments"
+msgstr "Anhänge"
+
+#. module: account_invoice_journal
 #: model:ir.model.fields.selection,name:account_invoice_journal.selection__account_invoice_journal_wizard__month__8
 msgid "August"
 msgstr "August"
 
 #. module: account_invoice_journal
+#: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_mail__body
+msgid "Body"
+msgstr "Text"
+
+#. module: account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.view_account_invoice_journal_mail
 #: model_terms:ir.ui.view,arch_db:account_invoice_journal.view_account_invoice_journal_wizard
 msgid "Cancel"
 msgstr "Abbrechen"
@@ -61,16 +84,24 @@ msgid "Cancelled documents are not part of the grand total."
 msgstr "Stornierte Belege sind nicht in der Gesamtsumme enthalten."
 
 #. module: account_invoice_journal
+#. odoo-python
+#: code:addons/account_invoice_journal/wizard/account_invoice_journal_mail.py:0
+msgid "Choose at least one recipient."
+msgstr "Wählen Sie mindestens einen Empfänger."
+
+#. module: account_invoice_journal
 #: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_wizard__company_ids
 msgid "Companies"
 msgstr "Unternehmen"
 
 #. module: account_invoice_journal
+#: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_mail__create_uid
 #: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_wizard__create_uid
 msgid "Created by"
 msgstr "Erstellt von"
 
 #. module: account_invoice_journal
+#: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_mail__create_date
 #: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_wizard__create_date
 msgid "Created on"
 msgstr "Erstellt am"
@@ -106,6 +137,7 @@ msgid "Direct print"
 msgstr "Direktdruck"
 
 #. module: account_invoice_journal
+#: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_mail__display_name
 #: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_wizard__display_name
 #: model:ir.model.fields,field_description:account_invoice_journal.field_ir_actions_report__display_name
 #: model:ir.model.fields,field_description:account_invoice_journal.field_report_account_invoice_journal_report_invoice_journal__display_name
@@ -133,6 +165,7 @@ msgid "Gross total"
 msgstr "Bruttosumme"
 
 #. module: account_invoice_journal
+#: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_mail__id
 #: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_wizard__id
 #: model:ir.model.fields,field_description:account_invoice_journal.field_ir_actions_report__id
 #: model:ir.model.fields,field_description:account_invoice_journal.field_report_account_invoice_journal_report_invoice_journal__id
@@ -159,6 +192,12 @@ msgid "Invoice Journal Report"
 msgstr "Rechnungsjournal"
 
 #. module: account_invoice_journal
+#: model:ir.model,name:account_invoice_journal.model_account_invoice_journal_mail
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.view_account_invoice_journal_mail
+msgid "Invoice Journal by E-Mail"
+msgstr "Rechnungsjournal per E-Mail"
+
+#. module: account_invoice_journal
 #. odoo-python
 #: code:addons/account_invoice_journal/wizard/account_invoice_journal_wizard.py:0
 msgid "Invoice journal %s"
@@ -180,6 +219,11 @@ msgid "January"
 msgstr "Januar"
 
 #. module: account_invoice_journal
+#: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_mail__journal_wizard_id
+msgid "Journal Wizard"
+msgstr "Journal-Assistent"
+
+#. module: account_invoice_journal
 #: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_wizard__direction
 msgid "Journal of"
 msgstr "Journal für"
@@ -195,11 +239,13 @@ msgid "June"
 msgstr "Juni"
 
 #. module: account_invoice_journal
+#: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_mail__write_uid
 #: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_wizard__write_uid
 msgid "Last Updated by"
 msgstr "Zuletzt aktualisiert von"
 
 #. module: account_invoice_journal
+#: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_mail__write_date
 #: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_wizard__write_date
 msgid "Last Updated on"
 msgstr "Zuletzt aktualisiert am"
@@ -213,6 +259,11 @@ msgstr "März"
 #: model:ir.model.fields.selection,name:account_invoice_journal.selection__account_invoice_journal_wizard__month__5
 msgid "May"
 msgstr "Mai"
+
+#. module: account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.view_account_invoice_journal_mail
+msgid "Message"
+msgstr "Nachricht"
 
 #. module: account_invoice_journal
 #: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_wizard__month
@@ -247,11 +298,17 @@ msgid ""
 msgstr ""
 
 #. module: account_invoice_journal
+#: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_mail__partner_ids
+msgid "Recipients"
+msgstr "Empfänger"
+
+#. module: account_invoice_journal
 #: model:ir.model,name:account_invoice_journal.model_ir_actions_report
 msgid "Report Action"
 msgstr "Berichtsaktion"
 
 #. module: account_invoice_journal
+#: model_terms:ir.ui.view,arch_db:account_invoice_journal.view_account_invoice_journal_mail
 #: model_terms:ir.ui.view,arch_db:account_invoice_journal.view_account_invoice_journal_wizard
 msgid "Send"
 msgstr "Senden"
@@ -260,6 +317,11 @@ msgstr "Senden"
 #: model:ir.model.fields.selection,name:account_invoice_journal.selection__account_invoice_journal_wizard__month__9
 msgid "September"
 msgstr "September"
+
+#. module: account_invoice_journal
+#: model:ir.model.fields,field_description:account_invoice_journal.field_account_invoice_journal_mail__subject
+msgid "Subject"
+msgstr "Betreff"
 
 #. module: account_invoice_journal
 #: model_terms:ir.ui.view,arch_db:account_invoice_journal.report_invoice_journal
@@ -285,6 +347,12 @@ msgstr "Steuer"
 #: model_terms:ir.ui.view,arch_db:account_invoice_journal.report_invoice_journal
 msgid "Tax amount"
 msgstr "Steuerbetrag"
+
+#. module: account_invoice_journal
+#. odoo-python
+#: code:addons/account_invoice_journal/wizard/account_invoice_journal_mail.py:0
+msgid "The e-mail with %s attachments was sent."
+msgstr "Die E-Mail mit %s Anhängen wurde gesendet."
 
 #. module: account_invoice_journal
 #: model_terms:ir.ui.view,arch_db:account_invoice_journal.report_invoice_journal

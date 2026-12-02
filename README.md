@@ -29,11 +29,13 @@ Three buttons and one option:
   of the invoices with the report you normally use; for vendor bills the scanned original when there is one).
   *Send* attaches the journal and each document as a PDF to an e-mail.
 - **Print**: downloads the PDF.
-- **Send**: opens the e-mail dialog with the attachments. Nobody is addressed and nothing is sent until you choose
-  the recipient and press send.
+- **Send**: opens a small e-mail dialog of its own with the attachments. Recipients are mandatory and none is filled
+  in; the mail goes only to them and is not posted on any record, so followers of a record cannot receive it.
 - **Direct print**: sends the PDF straight to the paired printer when the Biricon print & scan bridge
   (`hardware_bridge` service) is installed; otherwise the normal PDF opens.
 
+- A run with documents is limited to 200 documents (system parameter `account_invoice_journal.max_documents`,
+  `0` = no limit) so that a single request cannot run into the server's time limit.
 - Only posted documents are listed; the status is not printed.
 - Credit notes count negative. Cancelled documents that already had a number are summed up separately and are not part
   of the grand total.

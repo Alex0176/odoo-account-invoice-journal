@@ -3,6 +3,7 @@
 from unittest.mock import patch
 
 from odoo import Command
+from odoo.exceptions import UserError
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import tagged
 
@@ -147,7 +148,7 @@ class TestInvoiceJournal(AccountTestInvoicingCommon):
         self.assertEqual([n for _ref, n in calls], [2, 2, 1])
         self.assertEqual({ref for ref, _n in calls}, {"account.account_invoices"})
 
-    def test_send_attaches_journal_and_documents(self):
+    def test_send_opens_own_mail_dialog_and_sends_only_to_recipients(self):
         inv1 = self._move("out_invoice", "2025-08-04", 100)
         inv2 = self._move("out_invoice", "2025-08-05", 200)
         wizard = self._wizard("out", "2025", "8")
@@ -157,18 +158,40 @@ class TestInvoiceJournal(AccountTestInvoicingCommon):
 
         with patch(f"{IR_REPORT}._render_qweb_pdf", fake_render):
             action = wizard.action_send()
-            self.assertEqual(action["res_model"], "mail.compose.message")
-            attachments = self.env["ir.attachment"].browse(action["context"]["default_attachment_ids"][0][2])
-            self.assertEqual(len(attachments), 1)  # the journal only
-            self.assertEqual(action["context"]["default_partner_ids"], [])  # nobody addressed, nothing sent
+            self.assertEqual(action["res_model"], "account.invoice.journal.mail")
+            mail = self.env["account.invoice.journal.mail"].browse(action["res_id"])
+            self.assertEqual(len(mail.attachment_ids), 1)  # the journal only
+            self.assertFalse(mail.partner_ids)  # nobody addressed
             wizard.with_documents = True
-            attachments = self.env["ir.attachment"].browse(
-                wizard.action_send()["context"]["default_attachment_ids"][0][2])
-        self.assertEqual(len(attachments), 3)
-        names = attachments.mapped("name")
+            mail = self.env["account.invoice.journal.mail"].browse(wizard.action_send()["res_id"])
+        names = mail.attachment_ids.mapped("name")
+        self.assertEqual(len(names), 3)
         self.assertIn(inv1.name.replace("/", "_") + ".pdf", names)
         self.assertIn(inv2.name.replace("/", "_") + ".pdf", names)
+        with self.assertRaises(UserError):  # recipients are mandatory
+            mail.action_send()
+        self.partner_b.email = "recipient@example.com"
+        mail.partner_ids = self.partner_b
+        followers_before = self.env.company.partner_id.message_follower_ids
+        mail.action_send()
+        sent = self.env["mail.mail"].sudo().search([("subject", "=", mail.subject)])
+        self.assertEqual(len(sent), 1)
+        self.assertEqual(sent.recipient_ids, self.partner_b)
+        self.assertEqual(sent.attachment_ids, mail.attachment_ids)
+        self.assertEqual(self.env.company.partner_id.message_follower_ids, followers_before)
         self.assertEqual(wizard.action_print_direct()["tag"], "account_invoice_journal.direct_print")
+
+    def test_document_limit(self):
+        for day in range(1, 4):
+            self._move("out_invoice", "2025-08-%02d" % day, 10)
+        wizard = self._wizard("out", "2025", "8")
+        wizard.with_documents = True
+        self.env["ir.config_parameter"].sudo().set_param("account_invoice_journal.max_documents", "2")
+        for action in (wizard.action_print, wizard.action_print_direct, wizard.action_send):
+            with self.assertRaises(UserError):
+                action()
+        self.env["ir.config_parameter"].sudo().set_param("account_invoice_journal.max_documents", "0")
+        self.assertTrue(wizard.action_print())  # no limit: no error
 
     def test_pdf_report_renders(self):
         self._move("out_invoice", "2025-08-04", 100)
