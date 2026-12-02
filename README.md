@@ -34,8 +34,11 @@ Three buttons and one option:
 - **Direct print**: sends the PDF straight to the paired printer when the Biricon print & scan bridge
   (`hardware_bridge` service) is installed; otherwise the normal PDF opens.
 
-- A run with documents is limited to 200 documents (system parameter `account_invoice_journal.max_documents`,
-  `0` = no limit) so that a single request cannot run into the server's time limit.
+- A PDF that already exists is used as it is (the one stored on the invoice by *Send & Print*, for vendor bills the
+  scanned original); everything else is rendered, which takes about 3 seconds per document.
+- So that a single request cannot run into the server's time limit, a run with documents is limited to 200 documents
+  (system parameter `account_invoice_journal.max_documents`) and *Send* to 50
+  (`account_invoice_journal.max_documents_send`); `0` = no limit.
 - Only posted documents are listed; the status is not printed.
 - Credit notes count negative. Cancelled documents that already had a number are summed up separately and are not part
   of the grand total.

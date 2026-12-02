@@ -12,6 +12,7 @@ MONTHS = [
 ]
 
 DEFAULT_MAX_DOCUMENTS = 200
+DEFAULT_MAX_DOCUMENTS_SEND = 50  # every document is rendered on its own: about 3 s each
 
 DIRECTION_TYPES = {
     "out": ("out_invoice", "out_refund"),
@@ -136,11 +137,22 @@ class AccountInvoiceJournalWizard(models.TransientModel):
         self.ensure_one()
         return self.env["account.move"].union(*[line["move"] for line in self._journal_data()["lines"]])
 
-    def _document_pdf(self, move):
-        """PDF of one document: for vendor bills the scanned original when there is one, else the printout."""
+    def _ready_pdf(self, move):
+        """A PDF that exists already and needs no rendering: the one stored on the document by the send
+        wizard, for vendor bills the scanned original. False when the document has to be rendered."""
+        stored = move.invoice_pdf_report_id
+        if stored and stored.raw:
+            return stored.raw
         attachment = move.message_main_attachment_id
         if self.direction == "in" and attachment and attachment.mimetype == "application/pdf" and attachment.raw:
             return attachment.raw
+        return False
+
+    def _document_pdf(self, move):
+        """PDF of one document: the ready one when there is one, else the printout (about 3 s each)."""
+        ready = self._ready_pdf(move)
+        if ready:
+            return ready
         pdf, _fmt = self.env["ir.actions.report"]._render_qweb_pdf("account.account_invoices", move.ids)
         return pdf
 
@@ -155,11 +167,11 @@ class AccountInvoiceJournalWizard(models.TransientModel):
                 parts.append(report._render_qweb_pdf("account.account_invoices", batch.ids)[0])
 
         for move in self._documents():
-            attachment = move.message_main_attachment_id
-            if self.direction == "in" and attachment and attachment.mimetype == "application/pdf" and attachment.raw:
+            ready = self._ready_pdf(move)
+            if ready:
                 flush()
                 batch = self.env["account.move"]
-                parts.append(attachment.raw)
+                parts.append(ready)
                 continue
             batch |= move
             if len(batch) >= chunk:
@@ -200,7 +212,7 @@ class AccountInvoiceJournalWizard(models.TransientModel):
         label = self._period_label().replace("/", "-")
         values = [("Invoice-journal-%s.pdf" % label, journal)]
         if self.with_documents:
-            self._check_document_limit()
+            self._check_document_limit(send=True)
             values += [("%s.pdf" % (move.name or "document").replace("/", "_"), self._document_pdf(move))
                        for move in self._documents()]
         mail.attachment_ids = self.env["ir.attachment"].create([{
@@ -215,9 +227,10 @@ class AccountInvoiceJournalWizard(models.TransientModel):
             "target": "new",
         }
 
-    def _check_document_limit(self):
+    def _check_document_limit(self, send=False):
+        param = "account_invoice_journal.max_documents" + ("_send" if send else "")
         limit = int(self.env["ir.config_parameter"].sudo().get_param(
-            "account_invoice_journal.max_documents", DEFAULT_MAX_DOCUMENTS))
+            param, DEFAULT_MAX_DOCUMENTS_SEND if send else DEFAULT_MAX_DOCUMENTS))
         count = len(self._documents())
         if limit and count > limit:
             raise UserError(self.env._(

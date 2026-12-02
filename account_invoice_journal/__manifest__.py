@@ -3,7 +3,7 @@
 {
     "name": "Invoice Journal",
     "summary": "Printable journal of the customer invoices or vendor bills of a month or a year, with totals",
-    "version": "19.0.1.5.1",
+    "version": "19.0.1.5.2",
     "category": "Accounting/Accounting",
     "author": "Biricon IT Services GmbH",
     "website": "https://github.com/Alex0176/odoo-account-invoice-journal",

@@ -132,6 +132,24 @@ class TestInvoiceJournal(AccountTestInvoicingCommon):
         self.assertEqual(merged[0], [b"journal", b"doc1", b"doc2"])
         self.assertEqual(wizard._documents(), inv1 | inv2)
 
+    def test_stored_pdf_is_used_without_rendering(self):
+        move = self._move("out_invoice", "2025-08-04", 100)
+        self.env["ir.attachment"].create({
+            "name": "stored.pdf", "res_model": "account.move", "res_id": move.id,
+            "res_field": "invoice_pdf_report_file", "raw": b"%PDF-stored", "mimetype": "application/pdf",
+        })
+        move.invalidate_recordset()
+        wizard = self._wizard("out", "2025", "8")
+        calls = []
+
+        def fake_render(report_self, report_ref, res_ids=None, data=None):
+            calls.append(res_ids)
+            return b"%PDF-rendered", "pdf"
+
+        with patch(f"{IR_REPORT}._render_qweb_pdf", fake_render):
+            self.assertEqual(wizard._documents_pdf_parts(), [b"%PDF-stored"])
+        self.assertFalse(calls)
+
     def test_documents_are_rendered_in_portions(self):
         for day in range(1, 6):
             self._move("out_invoice", "2025-08-%02d" % day, 10)
@@ -187,7 +205,12 @@ class TestInvoiceJournal(AccountTestInvoicingCommon):
         wizard = self._wizard("out", "2025", "8")
         wizard.with_documents = True
         self.env["ir.config_parameter"].sudo().set_param("account_invoice_journal.max_documents", "2")
-        for action in (wizard.action_print, wizard.action_print_direct, wizard.action_send):
+        send_limit = "account_invoice_journal.max_documents_send"
+        self.env["ir.config_parameter"].sudo().set_param(send_limit, "1")
+        with self.assertRaises(UserError):  # sending has a limit of its own
+            wizard.action_send()
+        self.env["ir.config_parameter"].sudo().set_param(send_limit, "0")
+        for action in (wizard.action_print, wizard.action_print_direct):
             with self.assertRaises(UserError):
                 action()
         self.env["ir.config_parameter"].sudo().set_param("account_invoice_journal.max_documents", "0")

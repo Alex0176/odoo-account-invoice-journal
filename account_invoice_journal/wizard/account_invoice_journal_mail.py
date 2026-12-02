@@ -29,7 +29,7 @@ class AccountInvoiceJournalMail(models.TransientModel):
             "attachment_ids": [(6, 0, self.attachment_ids.ids)],
             "auto_delete": False,
         })
-        mail.send()
+        mail.send(raise_exception=True)
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
