@@ -21,7 +21,7 @@ msgstr ""
 msgid ""
 "%(count)s documents are too many for one run (limit %(limit)s). Choose a "
 "single month, or raise the system parameter "
-"account_invoice_journal.max_documents."
+"%(param)s."
 msgstr ""
 
 #. module: account_invoice_journal

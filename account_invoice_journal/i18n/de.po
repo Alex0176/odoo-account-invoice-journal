@@ -21,11 +21,10 @@ msgstr ""
 msgid ""
 "%(count)s documents are too many for one run (limit %(limit)s). Choose a "
 "single month, or raise the system parameter "
-"account_invoice_journal.max_documents."
+"%(param)s."
 msgstr ""
 "%(count)s Belege sind zu viel für einen Lauf (Grenze %(limit)s). Wählen Sie "
-"einen einzelnen Monat oder erhöhen Sie den Systemparameter "
-"account_invoice_journal.max_documents."
+"einen einzelnen Monat oder erhöhen Sie den Systemparameter %(param)s."
 
 #. module: account_invoice_journal
 #: model:ir.actions.report,print_report_name:account_invoice_journal.action_report_invoice_journal

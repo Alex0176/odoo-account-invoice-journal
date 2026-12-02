@@ -235,4 +235,4 @@ class AccountInvoiceJournalWizard(models.TransientModel):
         if limit and count > limit:
             raise UserError(self.env._(
                 "%(count)s documents are too many for one run (limit %(limit)s). Choose a single month, or raise "
-                "the system parameter account_invoice_journal.max_documents.", count=count, limit=limit))
+                "the system parameter %(param)s.", count=count, limit=limit, param=param))
