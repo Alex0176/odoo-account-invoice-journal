@@ -18,7 +18,8 @@ class TestInvoiceJournal(AccountTestInvoicingCommon):
             "partner_id": (partner or self.partner_a).id,
             "invoice_date": date,
             "date": date,
-            "invoice_line_ids": [Command.create({"name": "x", "quantity": 1, "price_unit": price})],
+            "invoice_line_ids": [Command.create({"name": "x", "quantity": 1, "price_unit": price,
+                                                  "tax_ids": [Command.set(self.tax_sale_a.ids if move_type.startswith("out") else self.tax_purchase_a.ids)]})],
         })
         if post:
             move.action_post()
@@ -58,6 +59,20 @@ class TestInvoiceJournal(AccountTestInvoicingCommon):
         self.assertAlmostEqual(data["total"], data["total_invoices"] + data["total_refunds"])
         self.assertEqual(data["count_cancelled"], 1)
         self.assertAlmostEqual(data["total_cancelled"], abs(gone.amount_total_signed))
+
+    def test_taxes_listed_separately(self):
+        self._move("out_invoice", "2025-08-04", 100)
+        self._move("out_refund", "2025-08-05", 40)
+        data = self._wizard("out", "2025", "8")._journal_data()
+        self.assertEqual(len(data["taxes"]), 1)
+        tax = data["taxes"][0]
+        self.assertAlmostEqual(tax["base"], 60.0)
+        self.assertAlmostEqual(tax["tax"], 60.0 * self.tax_sale_a.amount / 100)
+        self.assertAlmostEqual(data["total_untaxed"], 60.0)
+        self.assertAlmostEqual(data["total"], data["total_untaxed"] + data["total_tax"])
+        bills = self._wizard("in", "2025", "8")
+        self._move("in_invoice", "2025-08-06", 200)
+        self.assertAlmostEqual(bills._journal_data()["total_tax"], 200 * self.tax_purchase_a.amount / 100)
 
     def test_pdf_report_renders(self):
         self._move("out_invoice", "2025-08-04", 100)

@@ -38,6 +38,16 @@ class AccountInvoiceJournalWizard(models.TransientModel):
         default=lambda self: self.env.companies,
     )
 
+    company_id = fields.Many2one(
+        "res.company", string="Company", compute="_compute_company_id",
+        help="Company whose document layout (header, footer, font) the journal is printed with.",
+    )
+
+    @api.depends("company_ids")
+    def _compute_company_id(self):
+        for wizard in self:
+            wizard.company_id = wizard.company_ids[:1] or self.env.company
+
     @api.model
     def _year_selection(self):
         this_year = date.today().year
@@ -61,7 +71,7 @@ class AccountInvoiceJournalWizard(models.TransientModel):
         """Lines and totals of the journal, in the currency of the company of each document.
 
         Posted documents are listed; their gross total is taken in company currency, credit notes with a
-        negative sign. Cancelled documents that already had a number are only summed up ("Stornos") and
+        negative sign. The taxes are listed per tax with their base and amount. Cancelled documents that already had a number are only summed up ("Stornos") and
         are not part of the grand total. The date is the invoice date (the accounting date when none is set).
         """
         self.ensure_one()
@@ -79,8 +89,16 @@ class AccountInvoiceJournalWizard(models.TransientModel):
         moves = self.env["account.move"].search(base + [("state", "=", "posted")])
         cancelled = self.env["account.move"].search(base + [("state", "=", "cancel")])
         lines = []
+        taxes = {}
+        untaxed = 0.0
         for move in moves.sorted(key=lambda m: (m.invoice_date or m.date, m.name)):
             sign = -1 if move.move_type.endswith("_refund") else 1
+            untaxed += sign * abs(move.amount_untaxed_signed)
+            direction = -1 if self.direction == "out" else 1  # tax is credited on sales, debited on purchases
+            for tax_line in move.line_ids.filtered("tax_line_id"):
+                entry = taxes.setdefault(tax_line.tax_line_id, {"base": 0.0, "tax": 0.0})
+                entry["base"] += sign * abs(tax_line.tax_base_amount)
+                entry["tax"] += direction * tax_line.balance
             lines.append({
                 "move": move,
                 "date": move.invoice_date or move.date,
@@ -97,6 +115,12 @@ class AccountInvoiceJournalWizard(models.TransientModel):
             "lines": lines,
             "total_invoices": invoices,
             "total_refunds": refunds,
+            "taxes": [
+                {"name": tax.name, "base": values["base"], "tax": values["tax"]}
+                for tax, values in sorted(taxes.items(), key=lambda item: (item[0].amount, item[0].name))
+            ],
+            "total_untaxed": untaxed,
+            "total_tax": sum(values["tax"] for values in taxes.values()),
             "total_cancelled": sum(abs(m.amount_total_signed) for m in cancelled),
             "count_cancelled": len(cancelled),
             "total": invoices + refunds,

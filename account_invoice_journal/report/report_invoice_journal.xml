@@ -15,7 +15,7 @@
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">
                 <t t-set="j" t-value="journal[o.id]"/>
-                <t t-call="web.internal_layout">
+                <t t-call="web.external_layout">
                     <div class="page">
                         <h2>
                             <t t-if="o.direction == 'out'">Invoice journal (outgoing)</t>
@@ -23,7 +23,7 @@
                             <span t-out="o._period_label()"/>
                         </h2>
                         <p class="text-muted" t-out="', '.join(o.company_ids.mapped('name'))"/>
-                        <table class="table table-sm o_main_table" style="width: 100%; border-collapse: collapse;">
+                        <table class="o_has_total_table table o_main_table table-borderless mb-0" style="width: 100%;">
                             <thead>
                                 <tr style="border-bottom: 1px solid #000; text-align: left;">
                                     <th>Date</th>
@@ -55,9 +55,9 @@
                             </tbody>
                         </table>
                         <div style="page-break-inside: avoid; margin-top: 16px;">
-                            <div style="width: 50%; margin-left: 50%;">
+                            <div style="width: 60%; margin-left: 40%;">
                                 <t t-set="currency" t-value="o.company_ids[:1].currency_id"/>
-                                <table class="table table-sm" style="width: 100%; border-collapse: collapse;">
+                                <table class="table table-borderless mb-0" style="width: 100%;">
                                     <tr>
                                         <td>Total of invoices</td>
                                         <td class="text-end" style="text-align: right;"><span t-out="j['total_invoices']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
@@ -75,6 +75,29 @@
                                         <td class="text-end" style="text-align: right;"><span t-out="j['total']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
                                     </tr>
                                 </table>
+                                <t t-if="j['taxes']">
+                                    <table class="table table-borderless mb-0" style="width: 100%; margin-top: 12px;">
+                                        <thead>
+                                            <tr style="border-bottom: 1px solid #000;">
+                                                <th>Tax</th>
+                                                <th class="text-end" style="text-align: right;">Net amount</th>
+                                                <th class="text-end" style="text-align: right;">Tax amount</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr t-foreach="j['taxes']" t-as="tax">
+                                                <td><span t-out="tax['name']"/></td>
+                                                <td class="text-end" style="text-align: right;"><span t-out="tax['base']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                                <td class="text-end" style="text-align: right;"><span t-out="tax['tax']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                            </tr>
+                                            <tr style="font-weight: bold; border-top: 1px solid #000;">
+                                                <td>Total net / tax</td>
+                                                <td class="text-end" style="text-align: right;"><span t-out="j['total_untaxed']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                                <td class="text-end" style="text-align: right;"><span t-out="j['total_tax']" t-options="{'widget': 'monetary', 'display_currency': currency}"/></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </t>
                                 <p class="small text-muted" t-if="j['count_cancelled']">
                                     Cancelled documents are not part of the grand total.
                                 </p>

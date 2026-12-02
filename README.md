@@ -16,7 +16,11 @@ Odoo 19.0 addon by **Biricon IT Services GmbH** (LGPL-3).
 
 The PDF lists, sorted by date and number: date, document number (for vendor bills also the supplier's invoice
 number), customer or supplier number, customer or supplier name and the gross total in company currency. Below the
-list: total of invoices, total of cancellations, total of credit notes and the grand total.
+list: total of invoices, total of cancellations, total of credit notes and the grand total (gross), followed by the
+taxes listed separately (per tax: net amount and tax amount) and the totals net / tax.
+
+The journal is printed with the **document layout of the company** (*Settings > Configure Document Layout*: header,
+footer, logo, font) and uses the same table style as quotations and invoices, so the font size matches them.
 
 - Only posted documents are listed; the status is not printed.
 - Credit notes count negative. Cancelled documents that already had a number are summed up separately and are not part
